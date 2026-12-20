@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Paper Gauge checks</title>
+<iframe title="Fixture" width="360" height="800" src="/dist/"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+frame.addEventListener('load',async()=>{
+  const d=frame.contentDocument,w=frame.contentWindow;
+  const $=id=>d.getElementById(id);
+  const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new w.Event('input',{bubbles:true}));};
+  const assert=(v,msg)=>{if(!v)throw Error(msg);};
+  try {
+    assert(!d.documentElement.scrollWidth || d.documentElement.scrollWidth<=360,'phone layout overflows');
+    assert(!$('download').disabled,'default invalid');
+    assert($('sheet').getAttribute('aria-label').includes('120 by 75'),'default dimensions');
+    set('width',191);
+    assert($('download').disabled && $('error').textContent.includes('does not fit'),'overflow not blocked');
+    set('width',70.5);set('height',40);
+    $('holes').click();set('inset',20);
+    assert($('download').disabled,'overlapping centres not blocked');
+    set('inset',8);
+    assert(!$('download').disabled && $('sheet').getAttribute('aria-label').includes('4 screw-hole'),'valid hole layout');
+    assert($('sheet').querySelectorAll('line').length===20,'preview marks');
+    const actualClick=w.HTMLAnchorElement.prototype.click;
+    let getPdf;
+    const saved=new Promise(resolve=>{getPdf=resolve;});
+    w.HTMLAnchorElement.prototype.click=function(){getPdf({url:this.href,name:this.download});};
+    $('download').click();
+    const pdf=await Promise.race([saved,new Promise((_,no)=>setTimeout(()=>no(Error('download timeout')),3000))]);
+    w.HTMLAnchorElement.prototype.click=actualClick;
+    assert(pdf.name==='paper-gauge-70.5x40mm.pdf','download filename');
+    const body=await (await w.fetch(pdf.url)).arrayBuffer();
+    assert((new TextDecoder).decode(body).startsWith('%PDF-1.4'),'PDF magic');
+    const res=await fetch('/result',{method:'POST',body});assert(res.ok,'PDF posts');
+    frame.width=1040;
+    await new Promise(r=>setTimeout(r,100));
+    assert(d.documentElement.scrollWidth<=1040,'desktop layout overflows');
+    await fetch('/result',{method:'POST',body:'PASS: Firefox phone and desktop, invalid input, decimal footprint and hole centres, actual download'});
+  } catch(err){await fetch('/result',{method:'POST',body:'FAIL: '+err.message});}
+},{once:true});
+</script>
