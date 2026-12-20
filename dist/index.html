@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Gauge · Actual-size A4 templates</title>
+<meta name="description" content="Make an actual-size A4 paper template for a device footprint or screw-hole pattern.">
+<link rel="stylesheet" href="style.css">
+<script defer src="geometry.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="mast"><span class="brand">▣ &nbsp; PAPER GAUGE</span><span>A4 / MILLIMETRES</span></header>
+<main>
+<section class="intro"><p class="kicker">THE PRINT BENCH &nbsp; / &nbsp; 01</p><h1>Measure on paper.</h1><p class="lede">Make an actual-size footprint for a device, or mark four screw holes before you drill.</p></section>
+<div class="bench">
+<section class="controls" aria-labelledby="dimensions">
+<form id="form" novalidate>
+<h2 id="dimensions">Template dimensions</h2>
+<div class="fields">
+<label>Width <span>mm</span><input id="width" type="number" min="1" max="190" step="0.1" value="120" inputmode="decimal" required></label>
+<label>Height <span>mm</span><input id="height" type="number" min="1" max="261" step="0.1" value="75" inputmode="decimal" required></label>
+</div>
+<p class="hint">One portrait sheet, up to 190 × 261 mm.</p>
+<label class="toggle"><input id="holes" type="checkbox"> Mark four screw-hole centres</label>
+<div id="inset-row" hidden><label>Inset from each edge <span>mm</span><input id="inset" type="number" min="2" step="0.1" value="8" inputmode="decimal"></label></div>
+<p id="error" class="error" role="status"></p>
+<button type="submit" id="download">Download A4 PDF <span aria-hidden="true">↓</span></button>
+</form>
+<div class="instruction"><h2>Before you cut</h2><p>Print the PDF on A4 at <strong>Actual size / 100%</strong>, not “Fit to page.” Check the calibration line with a ruler: it should measure exactly 100 mm.</p></div>
+</section>
+<section class="preview" aria-labelledby="preview-title">
+<div class="preview-head"><h2 id="preview-title">Sheet preview</h2><span>210 × 297 mm</span></div>
+<div class="paper"><svg id="sheet" viewBox="0 0 210 297" role="img" aria-label="A4 template preview"></svg></div>
+<p class="caption">Preview is scaled to fit your screen. The PDF is actual size.</p>
+</section>
+</div>
+</main>
+<footer>Made for the workbench. Dimensions stay in this browser.</footer>
+</body></html>
