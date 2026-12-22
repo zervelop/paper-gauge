@@ -23,8 +23,7 @@ function render() {
       draw(kind,{...pos,stroke:'#263c32','stroke-width':.35});
     }
     const style={'font-size':3,fill:'#263c32','font-family':'sans-serif'};
-    draw('text',{...style,x:55,y:287},'100 mm calibration bar');
-    draw('text',{...style,x:55,y:291},Gauge.label(current));
+    for(const [x,y,text] of Gauge.footerLabels(current)) draw('text',{...style,x,y},text);
   } catch (err) {
     current=null;
     $('error').textContent=err.message;

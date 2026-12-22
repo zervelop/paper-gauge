@@ -21,13 +21,15 @@
     return a;
   }
   function label(g) { return g.w+' x '+g.h+' mm | print at 100% / actual size'; }
+  function footerLabels(g) {
+    return [[55,276,"100 mm calibration bar"],[55,286,label(g)]];
+  }
   function pdf(g) {
     const p = n => (n*MM).toFixed(4), Y = y => p(PAGE.h-y);
     const stream = ['0 G','0.55 w', ...marks(g).map(([k,x,y,u,v]) => k==='rect'
       ? [p(x), Y(y+v), p(u), p(v),'re S'].join(' ')
       : [p(x),Y(y),'m',p(u),Y(v),'l S'].join(' ')),
-      'BT /F1 8 Tf '+p(55)+' '+Y(287)+' Td (100 mm calibration bar) Tj ET',
-      'BT /F1 8 Tf '+p(55)+' '+Y(291)+' Td ('+label(g)+') Tj ET',''].join('\n');
+      ...footerLabels(g).map(([x,y,t])=>'BT /F1 8 Tf '+p(x)+' '+Y(y)+' Td ('+t+') Tj ET'),''].join('\n');
     const objects = ['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
       '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+p(PAGE.w)+' '+p(PAGE.h)+'] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
       '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
@@ -39,6 +41,6 @@
     return out+'xref\n0 6\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
       +'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n';
   }
-  const api={PAGE,layout,marks,label,pdf};
+  const api={PAGE,layout,marks,label,footerLabels,pdf};
   if(typeof module==='object') module.exports=api; else root.Gauge=api;
 })(globalThis);
